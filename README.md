@@ -376,7 +376,7 @@ Rscript bin/R/visualize_features.R
 ```bash
 # Random Forest antigen prediction
 python bin/rf_antigen_pipeline.py --base-dir results \
-    --input-dir B.melitensis C.burnetii C.trachomatis H.influenzae H.pylori N.gonorrhoeae P.aeruginosa S.enteritidis S.pneumoniae S.pyogenes T.pallidum V.cholerae --test-bacterium S.aureus_analysis
+    --input-dir B.melitensis C.burnetii C.trachomatis H.influenzae H.pylori N.gonorrhoeae P.aeruginosa S.enteritidis S.pneumoniae S.pyogenes T.pallidum V.cholerae --target-bacterium S.aureus_analysis
  
 
 # PCA analysis

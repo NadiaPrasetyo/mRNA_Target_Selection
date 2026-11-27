@@ -1,0 +1,52 @@
+Negative-resampling robustness validation
+======================================================================
+Training bacteria (negatives resampled per bacterium): ['B.melitensis', 'C.burnetii', 'C.trachomatis', 'H.influenzae', 'H.pylori', 'N.gonorrhoeae', 'P.aeruginosa', 'S.enteritidis', 'S.pneumoniae', 'S.pyogenes', 'T.pallidum', 'V.cholerae']
+Target bacterium (untouched): S.aureus_analysis
+Replicates: 5 / requested 5
+Negative fraction kept per bacterium: 0.75
+Validation hold-out fraction: 0.15
+Master seed: 42
+Fixed threshold: 0.39
+
+Aggregated validation metrics across replicates (mean ± SD)
+----------------------------------------------------------------------
+Metric                                    Mean        SD       Range       Min       Max     N
+Sensitivity / Recall (TPR)              0.8557    0.0210    0.8347-0.8768    0.8306    0.8798     5
+Specificity (TNR)                       0.8172    0.0124    0.8048-0.8295    0.8060    0.8321     5
+Precision (PPV)                         0.7617    0.0145    0.7472-0.7762    0.7476    0.7816     5
+F1 score                                0.8059    0.0157    0.7903-0.8216    0.7896    0.8278     5
+Matthews correlation coefficient        0.6635    0.0272    0.6363-0.6907    0.6360    0.7017     5
+Accuracy                                0.8328    0.0131    0.8197-0.8459    0.8204    0.8514     5
+ROC-AUC                                 0.9177    0.0122    0.9055-0.9299    0.9051    0.9335     5
+PR-AUC (average precision)              0.8792    0.0126    0.8666-0.8918    0.8624    0.8921     5
+
+Per-replicate threshold and confusion matrix
+----------------------------------------------------------------------
+Replicate      Thr      TN      FP      FN      TP    Sens    Spec    Prec      F1     MCC     AUC
+rep_000       0.39     216      52      29     154  0.8415  0.8060  0.7476  0.7918  0.6383  0.9051
+rep_001       0.39     223      45      22     161  0.8798  0.8321  0.7816  0.8278  0.7017  0.9272
+rep_002       0.39     218      50      31     152  0.8306  0.8134  0.7525  0.7896  0.6360  0.9088
+rep_003       0.39     222      46      27     156  0.8525  0.8284  0.7723  0.8104  0.6723  0.9137
+rep_004       0.39     216      52      23     160  0.8743  0.8060  0.7547  0.8101  0.6693  0.9335
+
+Pairwise Jaccard similarity of validation-set predictions
+----------------------------------------------------------------------
+Pairs: 10
+Mean Jaccard:  0.9172
+SD Jaccard:    0.0544
+Min Jaccard:   0.8000
+Max Jaccard:   1.0000
+
+Top 10 most dissimilar pairs:
+  rep_001 vs rep_002: J=0.8000 (n_shared=61, shared_pos=28, union_pos=35)
+  rep_002 vs rep_003: J=0.8696 (n_shared=46, shared_pos=20, union_pos=23)
+  rep_000 vs rep_002: J=0.9048 (n_shared=49, shared_pos=19, union_pos=21)
+  rep_001 vs rep_003: J=0.9062 (n_shared=61, shared_pos=29, union_pos=32)
+  rep_000 vs rep_003: J=0.9167 (n_shared=48, shared_pos=22, union_pos=24)
+  rep_003 vs rep_004: J=0.9302 (n_shared=79, shared_pos=40, union_pos=43)
+  rep_000 vs rep_004: J=0.9375 (n_shared=64, shared_pos=30, union_pos=32)
+  rep_001 vs rep_004: J=0.9412 (n_shared=61, shared_pos=32, union_pos=34)
+  rep_000 vs rep_001: J=0.9655 (n_shared=61, shared_pos=28, union_pos=29)
+  rep_002 vs rep_004: J=1.0000 (n_shared=62, shared_pos=37, union_pos=37)
+
+Outputs written to: /projects/health_sciences/bms/biochemistry/gardner_group/nadia/mRNA_Target_Selection/results/negative_resampling
