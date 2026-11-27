@@ -473,116 +473,200 @@ def plot_confusion_matrix(y_true: np.ndarray, probs: np.ndarray, threshold: floa
 # ----------------------
 # Accession to Name mapping (optional)
 # ----------------------
+import logging
+import requests
+import pandas as pd
+
+
+def _fetch_from_uniprotkb(accession: str) -> dict:
+    """Fetch protein/gene names for one accession from UniProtKB. Returns dict with keys
+    'protein_names', 'gene_names' (strings or None)."""
+    base_url = "https://rest.uniprot.org/uniprotkb/search"
+    headers = {"accept": "application/json"}
+    params = {
+        "query": f"accession:{accession}",
+        "fields": "accession,protein_name,gene_names",
+        "format": "json",
+        "size": 50,
+    }
+    response = requests.get(base_url, headers=headers, params=params, timeout=10)
+    response.raise_for_status()
+    data = response.json()
+
+    if not data.get("results"):
+        return {"protein_names": None, "gene_names": None}
+
+    protein_names, gene_names = set(), set()
+    for entry in data["results"]:
+        desc = entry.get("proteinDescription", {})
+        if "recommendedName" in desc:
+            fn = desc["recommendedName"].get("fullName", {}).get("value", "")
+            if fn:
+                protein_names.add(fn)
+        for key in ("submissionNames", "alternativeNames"):
+            for sub in desc.get(key, []):
+                fn = sub.get("fullName", {}).get("value", "")
+                if fn:
+                    protein_names.add(fn)
+
+        for g in entry.get("genes", []):
+            main = g.get("geneName", {}).get("value")
+            if main:
+                gene_names.add(main)
+            for syn in g.get("synonyms", []):
+                val = syn.get("value")
+                if val:
+                    gene_names.add(val)
+            for orf in g.get("orfNames", []):
+                val = orf.get("value")
+                if val:
+                    gene_names.add(val)
+
+    return {
+        "protein_names": ", ".join(sorted(protein_names)) if protein_names else None,
+        "gene_names": ", ".join(sorted(gene_names)) if gene_names else None,
+    }
+
+
+def _fetch_from_uniparc(accession: str) -> dict:
+    """Backup fetch from UniParc. UniParc can take minutes to respond, so the
+    timeout is deliberately long. Returns dict with keys 'protein_names',
+    'gene_names', 'alternative_accessions' (strings or None)."""
+    url = f"https://www.ebi.ac.uk/proteins/api/uniparc/accession/{accession}"
+    headers = {"Accept": "application/json"}
+
+    # UniParc is slow — allow up to 5 minutes.
+    response = requests.get(url, headers=headers, timeout=300)
+    response.raise_for_status()
+    data = response.json()
+
+    protein_names, gene_names, alt_accessions = set(), set(), set()
+
+    # The UniParc accession itself (UPI...) is an identifier too.
+    if data.get("accession"):
+        alt_accessions.add(data["accession"])
+
+    for db_ref in data.get("dbReference", []):
+        # Cross-reference IDs are alternative accessions.
+        ref_id = db_ref.get("id")
+        if ref_id:
+            alt_accessions.add(ref_id)
+
+        # Properties carry gene_name / protein_name values.
+        for prop in db_ref.get("property", []):
+            ptype = prop.get("type")
+            value = prop.get("value")
+            if not value:
+                continue
+            if ptype == "gene_name":
+                gene_names.add(value)
+            elif ptype == "protein_name":
+                protein_names.add(value)
+
+    return {
+        "protein_names": ", ".join(sorted(protein_names)) if protein_names else None,
+        "gene_names": ", ".join(sorted(gene_names)) if gene_names else None,
+        "alternative_accessions": ", ".join(sorted(alt_accessions)) if alt_accessions else None,
+    }
+
 
 def load_accession_name_and_gene_fetch(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Fetch protein names and gene names from UniProt for given accessions.
+    Fetch protein names, gene names, and (via UniParc fallback) alternative
+    accessions for given accessions.
 
-    If 'protein_names' (or legacy 'name') or 'gene_names' columns exist, values are preserved
-    and only missing entries are fetched.
+    UniProtKB is queried first. If that fails or yields no usable data, UniParc
+    is used as a backup (with a multi-minute timeout because UniParc is slow).
+
+    If 'name', 'gene_names', or 'alternative_accessions' columns already exist,
+    existing values are preserved and only missing entries are fetched.
 
     Args:
         df (pd.DataFrame): DataFrame containing at least an 'accession' column,
-            and optionally 'protein_names'/'name' and/or 'gene_names' columns.
+            and optionally 'name', 'gene_names', and/or 'alternative_accessions'.
 
     Returns:
-        pd.DataFrame: DataFrame indexed by 'accession' with columns ['protein_names', 'gene_names'].
+        pd.DataFrame: DataFrame indexed by 'accession' with columns
+            ['accession', 'protein_names', 'gene_names', 'alternative_accessions'].
     """
     if "accession" not in df.columns:
         raise ValueError("Input DataFrame must contain an 'accession' column.")
 
-    base_url = "https://rest.uniprot.org/uniprotkb/search"
     df = df.copy()
 
-    if "name" in df.columns and "protein_names" not in df.columns:
-        df = df.rename(columns={"name": "protein_names"})
-
     # Ensure required columns exist
-    for col in ["protein_names", "gene_names"]:
+    for col in ["name", "gene_names", "alternative_accessions"]:
         if col not in df.columns:
             df[col] = None
-
-    headers = {"accept": "application/json"}
 
     for accession in df["accession"].unique():
         row = df.loc[df["accession"] == accession].iloc[0]
 
-        if pd.notna(row["protein_names"]) and pd.notna(row["gene_names"]):
-            continue  # Skip already known entries
+        name_known = pd.notna(row["name"])
+        gene_known = pd.notna(row["gene_names"])
+        alt_known = pd.notna(row["alternative_accessions"])
 
-        params = {
-            "query": f"accession:{accession}",
-            "fields": "accession,protein_name,gene_names",
-            "format": "json",
-            "size": 50  # get multiple entries if available
-        }
+        if name_known and gene_known and alt_known:
+            continue  # nothing to fetch
 
+        result = None
+
+        # --- Primary: UniProtKB ---
         try:
-            response = requests.get(base_url, headers=headers, params=params, timeout=10)
-            response.raise_for_status()
-            data = response.json()
-
-            if not data.get("results"):
-                logging.warning(f"No results found for accession {accession}")
-                continue
-
-            # Gather all protein and gene names
-            protein_names = set()
-            gene_names = set()
-
-            for entry in data["results"]:
-                desc = entry.get("proteinDescription", {})
-
-                # --- Protein names ---
-                if "recommendedName" in desc:
-                    full_name = desc["recommendedName"].get("fullName", {}).get("value", "")
-                    if full_name:
-                        protein_names.add(full_name)
-
-                if "submissionNames" in desc:
-                    for sub in desc["submissionNames"]:
-                        full_name = sub.get("fullName", {}).get("value", "")
-                        if full_name:
-                            protein_names.add(full_name)
-
-                if "alternativeNames" in desc:
-                    for alt in desc["alternativeNames"]:
-                        full_name = alt.get("fullName", {}).get("value", "")
-                        if full_name:
-                            protein_names.add(full_name)
-
-                # --- Gene names ---
-                genes = entry.get("genes", [])
-                for g in genes:
-                    # main gene name
-                    main = g.get("geneName", {}).get("value")
-                    if main:
-                        gene_names.add(main)
-                    # synonyms
-                    for syn in g.get("synonyms", []):
-                        val = syn.get("value")
-                        if val:
-                            gene_names.add(val)
-                    # ORF names
-                    for orf in g.get("orfNames", []):
-                        val = orf.get("value")
-                        if val:
-                            gene_names.add(val)
-
-            # Prepare string representations
-            name_str = ", ".join(sorted(protein_names)) if protein_names else None
-            gene_str = ", ".join(sorted(gene_names)) if gene_names else None
-
-            # Update dataframe
-            df.loc[df["accession"] == accession, "protein_names"] = name_str
-            df.loc[df["accession"] == accession, "gene_names"] = gene_str
-
-            logging.debug(f"Fetched {accession} -> names: {name_str}; genes: {gene_str}")
-
+            ukb = _fetch_from_uniprotkb(accession)
+            if ukb["protein_names"] or ukb["gene_names"]:
+                result = {
+                    "protein_names": ukb["protein_names"],
+                    "gene_names": ukb["gene_names"],
+                    "alternative_accessions": None,
+                }
+            else:
+                logging.warning(
+                    f"UniProtKB returned no usable data for {accession}; "
+                    f"falling back to UniParc."
+                )
         except Exception as e:
-            logging.warning(f"Failed to fetch data for accession {accession}: {e}")
+            logging.warning(
+                f"UniProtKB fetch failed for {accession}: {e}; "
+                f"falling back to UniParc."
+            )
 
-    return df[["accession", "protein_names", "gene_names"]].drop_duplicates().set_index("accession")
+        # --- Backup: UniParc ---
+        if result is None:
+            try:
+                upc = _fetch_from_uniparc(accession)
+                result = {
+                    "protein_names": upc["protein_names"],
+                    "gene_names": upc["gene_names"],
+                    "alternative_accessions": upc["alternative_accessions"],
+                }
+            except Exception as e:
+                logging.warning(
+                    f"UniParc fetch also failed for {accession}: {e}"
+                )
+
+        if result is None:
+            continue
+
+        # Update only the missing values
+        mask = df["accession"] == accession
+        if not name_known and result["protein_names"]:
+            df.loc[mask, "protein_names"] = result["protein_names"]
+        if not gene_known and result["gene_names"]:
+            df.loc[mask, "gene_names"] = result["gene_names"]
+        if not alt_known and result["alternative_accessions"]:
+            df.loc[mask, "alternative_accessions"] = result["alternative_accessions"]
+
+        logging.debug(
+            f"Fetched {accession} → names: {result['protein_names']}; "
+            f"genes: {result['gene_names']}; alts: {result['alternative_accessions']}"
+        )
+
+    return (
+        df[["accession", "protein_names", "gene_names", "alternative_accessions"]]
+        .drop_duplicates()
+        .set_index("accession")
+    )
 
 
 # ----------------------

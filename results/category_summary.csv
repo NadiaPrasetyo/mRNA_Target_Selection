@@ -1,0 +1,25 @@
+Category,Representative Protein Name (n),"Max Antigenicity (Q1, Q3)",Specific Role
+Coagulase,Coagulase (14),"0.724 (0.6705, 0.692)","Activates blood clotting to form a protective barrier, evading the immune system."
+"Haemolysins (Alpha, Gamma, PVL)","Haemolysins (Alpha, Gamma, PVL) (33)","0.696 (0.608, 0.648)",Pore-forming toxins that lyse red and white blood cells.
+Staphylokinase,Staphylokinase (5),"0.69 (0.682, 0.688)","Dissolves fibrin blood clots, enabling bacterial spread from the infection site."
+Beta-Lactamase,Beta-Lactamase (5),"0.712 (0.652, 0.652)","Hydrolyzes penicillin-based antibiotics, conferring drug resistance."
+Superantigen-like Proteins (SSLs),Superantigen-like Proteins (SSLs) (43),"0.718 (0.649, 0.682)",Disrupt innate immune signaling primarily by inhibiting complement activation and neutrophil recruitment.
+Fibrinogen-Binding Protein (Efb),Fibrinogen-Binding Protein (Efb) (20),"0.7 (0.627, 0.666)","Coats the bacterium in a fibrinogen ""shield,"" protecting it from phagocytic immune cells."
+Immunoglobulin-Binding Protein (Sbi),Immunoglobulin-Binding Protein (Sbi) (11),"0.694 (0.616, 0.685)","Binds to the Fc region of host antibodies, preventing opsonization and phagocytosis."
+Chemotaxis Inhibitory Protein (CHIPS),Chemotaxis Inhibitory Protein (CHIPS) (3),"0.636 (0.61, 0.63)","Blocks receptors on neutrophils, inhibiting their recruitment to the site of infection."
+"Iron Transporters (e.g., IsdE, SirA)","Iron Transporters (e.g., IsdE, SirA) (10)","0.734 (0.704, 0.734)","Scavenge essential iron from host proteins (e.g., heme via IsdE) or siderophores (e.g., SirA)."
+Oligopeptide Transporters (OppA),Oligopeptide Transporters (OppA) (24),"0.714 (0.64, 0.702)",Import short peptides for use as nutrients and for quorum-sensing communication.
+"Phosphate & Molybdate-Binding Proteins (PstS, ModA)","Phosphate & Molybdate-Binding Proteins (PstS, ModA) (2)","0.648 (0.648, 0.648)",Scavenge essential ions like phosphate and molybdenum from the host environment.
+Proteases (Staphopains),Proteases (Staphopains) (12),"0.722 (0.646, 0.722)",Secreted cysteine proteases that degrade host tissues and disarm immune defenses.
+Nucleases (Micrococcal Nuclease),Nucleases (Micrococcal Nuclease) (9),"0.71 (0.66, 0.698)",Degrade neutrophil extracellular traps (NETs) and reduce pus viscosity.
+"Autolysins (e.g., Sle1, LytM)","Autolysins (e.g., Sle1, LytM) (43)","0.708 (0.684, 0.684)","Cleave the bacterial cell wall peptidoglycan for growth, division, and separation."
+Penicillin-Binding Protein 4 (Pbp4),Penicillin-Binding Protein 4 (Pbp4) (3),"0.678 (0.655, 0.678)",Enzyme involved in cell wall synthesis; associated with beta-lactam antibiotic resistance.
+Hyaluronate Lyase,Hyaluronate Lyase (6),"0.656 (0.651, 0.656)",Breaks down hyaluronic acid in host connective tissue to promote bacterial spread.
+General Lipoproteins,General Lipoproteins (67),"0.67 (0.575, 0.628)","A broad category of membrane-anchored proteins, many serving as substrate-binders for ABC transporters."
+Biofilm Protein (IcaB),Biofilm Protein (IcaB) (5),"0.64 (0.64, 0.64)",Deacetylates the polysaccharide (PNAG) that forms the structural scaffold of the biofilm matrix.
+Secretory Antigen (SsaA),Secretory Antigen (SsaA) (3),"0.626 (0.626, 0.626)","A cell wall-associated protein frequently found in pathogenic strains, role in adhesion."
+Ser-Asp Rich Fibrinogen-binding Protein (SdrH),Ser-Asp Rich Fibrinogen-binding Protein (SdrH) (5),"0.614 (0.614, 0.614)",Binds to host extracellular matrix proteins to promote bacterial adhesion.
+Other Virulence Factors,Other Virulence Factors (41),"0.668 (0.584, 0.638)",
+Sortase A (SrtA),Sortase A (SrtA) (9),"0.652 (0.586, 0.652)",An enzyme that anchors surface proteins containing an LPXTG motif to the cell wall.
+Phage & Transposon Proteins,Phage & Transposon Proteins (6),"0.622 (0.558, 0.622)","Proteins derived from mobile genetic elements, often encoding toxins, resistance, or other virulence factors."
+Uncharacterized protein,Uncharacterized protein (83),"0.71 (0.584, 0.659)",Unknown Function
