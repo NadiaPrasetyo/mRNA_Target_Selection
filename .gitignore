@@ -16,6 +16,7 @@ r4sOrig.res
 data/human_proteome/*.fasta
 predicted.txt
 staphylococcus_aureus_compiled_proteins.csv
+results/S_aureus_analysis_predictions.csv
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
