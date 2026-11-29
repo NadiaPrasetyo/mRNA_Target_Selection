@@ -1,0 +1,155 @@
+
+==============================================================================
+RANDOM FOREST ANTIGEN PREDICTION - SINGLE LEAVE-ONE-CLADE-OUT MODEL
+==============================================================================
+Run time (UTC): 2026-11-28T02:26:31+00:00
+Command: bin/out_of_clade_rf.py --base-dir results --output-dir results/out-of-clade --train-bacteria B.melitensis C.burnetii C.trachomatis H.influenzae H.pylori N.gonorrhoeae P.aeruginosa S.enteritidis S.pneumoniae S.pyogenes T.pallidum V.cholerae --target-bacterium S.aureus_analysis --threshold 0.39 --skip-annotation
+Versions: python 3.13.2, numpy 2.2.6, pandas 2.2.3, scikit-learn 1.7.0, scipy 1.15.3
+
+==============================================================================
+1. NCBI TAXONOMY OF THE BACTERIA (name (tax id))
+==============================================================================
+    bacterium                  kingdom                   phylum                           class                      order                    family                genus
+ B.melitensis Pseudomonadati (3379134)    Pseudomonadota (1224)     Alphaproteobacteria (28211)     Hyphomicrobiales (356)     Brucellaceae (118882)       Brucella (234)
+   C.burnetii Pseudomonadati (3379134)    Pseudomonadota (1224)      Gammaproteobacteria (1236)     Legionellales (118969)     Coxiellaceae (118968)       Coxiella (776)
+C.trachomatis Pseudomonadati (3379134)     Chlamydiota (204428)             Chlamydiia (204429)       Chlamydiales (51291)       Chlamydiaceae (809)      Chlamydia (810)
+ H.influenzae Pseudomonadati (3379134)    Pseudomonadota (1224)      Gammaproteobacteria (1236)    Pasteurellales (135625)     Pasteurellaceae (712)    Haemophilus (724)
+     H.pylori Pseudomonadati (3379134) Campylobacterota (29547) Epsilonproteobacteria (3031852) Campylobacterales (213849) Helicobacteraceae (72293)   Helicobacter (209)
+N.gonorrhoeae Pseudomonadati (3379134)    Pseudomonadota (1224)      Betaproteobacteria (28216)      Neisseriales (206351)       Neisseriaceae (481)      Neisseria (482)
+ P.aeruginosa Pseudomonadati (3379134)    Pseudomonadota (1224)      Gammaproteobacteria (1236)    Pseudomonadales (72274) Pseudomonadaceae (135621)    Pseudomonas (286)
+S.enteritidis Pseudomonadati (3379134)    Pseudomonadota (1224)      Gammaproteobacteria (1236)   Enterobacterales (91347)  Enterobacteriaceae (543)     Salmonella (590)
+ S.pneumoniae      Bacillati (1783272)         Bacillota (1239)                 Bacilli (91061)   Lactobacillales (186826)   Streptococcaceae (1300) Streptococcus (1301)
+   S.pyogenes      Bacillati (1783272)         Bacillota (1239)                 Bacilli (91061)   Lactobacillales (186826)   Streptococcaceae (1300) Streptococcus (1301)
+   T.pallidum Pseudomonadati (3379134)   Spirochaetota (203691)           Spirochaetia (203692)   Treponematales (3120456) Treponemataceae (2845253)      Treponema (157)
+   V.cholerae Pseudomonadati (3379134)    Pseudomonadota (1224)      Gammaproteobacteria (1236)       Vibrionales (135623)        Vibrionaceae (641)         Vibrio (662)
+
+==============================================================================
+2. TRAIN / TEST SPLIT (rank = phylum)
+==============================================================================
+Clades available at rank 'phylum': Bacillota, Campylobacterota, Chlamydiota, Pseudomonadota, Spirochaetota
+Held-out clade: Bacillota - chosen at random (numpy default_rng, seed=42)
+TRAIN species (10): B.melitensis, C.burnetii, C.trachomatis, H.influenzae, H.pylori, N.gonorrhoeae, P.aeruginosa, S.enteritidis, T.pallidum, V.cholerae
+TEST (held-out clade) species (2): S.pneumoniae, S.pyogenes
+Bacterium of interest: S.aureus_analysis - predict-only, NOT used for training/tuning/evaluation
+
+species         role    clade                    n   pos   neg
+B.melitensis    TRAIN   Pseudomonadota         330   131   199
+C.burnetii      TRAIN   Pseudomonadota         347   147   200
+C.trachomatis   TRAIN   Chlamydiota            323   123   200
+H.influenzae    TRAIN   Pseudomonadota         271    75   196
+H.pylori        TRAIN   Campylobacterota       231    31   200
+N.gonorrhoeae   TRAIN   Pseudomonadota         284    84   200
+P.aeruginosa    TRAIN   Pseudomonadota         325   128   197
+S.enteritidis   TRAIN   Pseudomonadota         227    27   200
+S.pneumoniae    TEST    Bacillota              267    67   200
+S.pyogenes      TEST    Bacillota              327   131   196
+T.pallidum      TRAIN   Spirochaetota          324   135   189
+V.cholerae      TRAIN   Pseudomonadota         338   140   198
+
+TRAIN: 3000 proteins (pos=1021, neg=1979), 87 features (union over training species).
+TEST : 594 proteins (pos=198, neg=396); 0 test-only features dropped.
+
+==============================================================================
+3. RANDOM FOREST (default settings, no hyper-parameter tuning)
+==============================================================================
+Hyper-parameters (everything not listed in the script is the scikit-learn default):
+  bootstrap                  True
+  ccp_alpha                  0.0
+  class_weight               balanced
+  criterion                  gini
+  max_depth                  None
+  max_features               sqrt
+  max_leaf_nodes             None
+  max_samples                None
+  min_impurity_decrease      0.0
+  min_samples_leaf           1
+  min_samples_split          2
+  min_weight_fraction_leaf   0.0
+  monotonic_cst              None
+  n_estimators               500
+  n_jobs                     -1
+  oob_score                  False
+  random_state               42
+  verbose                    0
+  warm_start                 False
+Classification threshold: 0.39 (fixed a priori, not tuned)
+Hyper-parameter tuning: none. Nothing was tuned on the held-out clade or the bacterium of interest.
+
+==============================================================================
+4. EVALUATION ON HELD-OUT CLADE: Bacillota
+==============================================================================
+Held-out clade Bacillota (S.pneumoniae, S.pyogenes):
+  n=594 (pos=198, neg=396, prevalence=0.333); threshold=0.39
+  Confusion matrix (rows = true, cols = predicted):
+                    pred_0   pred_1
+    true_0 (non)        93      303
+    true_1 (antigen)    15      183
+  sensitivity_recall   0.924  (95% CI 0.879-0.954)
+  specificity          0.235  (95% CI 0.196-0.279)
+  precision            0.377  (95% CI 0.335-0.420)
+  f1                   0.535  (95% CI 0.515-0.555)
+  mcc                  0.194  (95% CI 0.129-0.254)
+  accuracy             0.465  (95% CI 0.425-0.505)
+  roc_auc              0.814  (95% CI 0.775-0.853)
+  pr_auc               0.751  (95% CI 0.699-0.804)
+  PR-AUC no-skill baseline (= prevalence): 0.333
+
+  Per species - S.pneumoniae:
+  n=267 (pos=67, neg=200, prevalence=0.251); threshold=0.39
+  Confusion matrix (rows = true, cols = predicted):
+                    pred_0   pred_1
+    true_0 (non)        45      155
+    true_1 (antigen)     4       63
+  sensitivity_recall   0.940  (95% CI 0.856-0.977)
+  specificity          0.225  (95% CI 0.173-0.288)
+  precision            0.289  (95% CI 0.233-0.352)
+  f1                   0.442  (95% CI 0.413-0.469)
+  mcc                  0.185  (95% CI 0.093-0.263)
+  accuracy             0.404  (95% CI 0.347-0.464)
+  roc_auc              0.870  (95% CI 0.808-0.922)
+  pr_auc               0.757  (95% CI 0.671-0.850)
+  PR-AUC no-skill baseline (= prevalence): 0.251
+
+  Per species - S.pyogenes:
+  n=327 (pos=131, neg=196, prevalence=0.401); threshold=0.39
+  Confusion matrix (rows = true, cols = predicted):
+                    pred_0   pred_1
+    true_0 (non)        48      148
+    true_1 (antigen)    11      120
+  sensitivity_recall   0.916  (95% CI 0.856-0.952)
+  specificity          0.245  (95% CI 0.190-0.310)
+  precision            0.448  (95% CI 0.389-0.508)
+  f1                   0.602  (95% CI 0.571-0.629)
+  mcc                  0.205  (95% CI 0.105-0.291)
+  accuracy             0.514  (95% CI 0.460-0.567)
+  roc_auc              0.778  (95% CI 0.719-0.831)
+  pr_auc               0.758  (95% CI 0.693-0.820)
+  PR-AUC no-skill baseline (= prevalence): 0.401
+
+Top 10 features by impurity importance (full list in feature_importances.csv):
+                             feature  importance  rank
+ cluster_percent_identity/num_strain     0.14675     1
+         deeplocpro_prob_cytoplasmic     0.05072     2
+        deeptmhmm_proportion_outside     0.03837     3
+       deeplocpro_prob_extracellular     0.03215     4
+deeplocpro_prob_cytoplasmic_membrane     0.02514     5
+                     targetp_prob_SP     0.02305     6
+          allergenicity_hybrid_score     0.02122     7
+                   targetp_prob_noTP     0.02115     8
+                signalp_prob_signalp     0.02016     9
+                  signalp_prob_other     0.01998    10
+
+==============================================================================
+5. PREDICTION FOR BACTERIUM OF INTEREST: S.aureus_analysis
+==============================================================================
+1002 proteins scored with the model trained on 10 species (held-out clade: Bacillota).
+Feature alignment: 0 S.aureus_analysis-only features dropped; 3 training features absent in the data (filled with 0).
+998 proteins at/above threshold 0.39 (descriptive only - NOT a performance estimate; no labels were used).
+Probability quantiles (min/25/50/75/max): 0.238, 0.546, 0.588, 0.622, 0.730
+
+==============================================================================
+NOTES
+==============================================================================
+* No homology filtering was done: related proteins in the training clades may resemble held-out proteins, so the held-out estimate can still be optimistic.
+* A single random held-out clade gives ONE estimate; its value depends on which clade was drawn (change --seed or use --holdout-clade).
+* CIs: Wilson for sensitivity/specificity/precision/accuracy; stratified bootstrap (n=2000) for F1/MCC/ROC-AUC/PR-AUC. They resample proteins and ignore species/family structure.
